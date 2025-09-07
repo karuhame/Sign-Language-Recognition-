@@ -110,3 +110,6 @@ runs/
 # Ignore any local config
 local_settings.py
 *.pid
+# Large model files
+models/VideoMAE_model/pytorch_model.bin
+*.bin
