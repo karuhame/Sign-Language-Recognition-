@@ -113,3 +113,4 @@ local_settings.py
 # Large model files
 models/VideoMAE_model/pytorch_model.bin
 *.bin
+models/VideoMAE_model/pytorch_model.bin
