@@ -111,3 +111,11 @@ runs/
 local_settings.py
 *.pidmodels/VideoMAE_model/pytorch_model.bin
 models/VideoMAE_model/pytorch_model.bin
+
+# Large model files
+models/**/*.bin
+models/**/*.h5
+models/**/*.pb
+models/**/*.ckpt
+models/**/*.pth
+models/**/*.pt
