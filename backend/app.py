@@ -28,6 +28,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Health check endpoint
+@app.get("/health")
+async def health_check():
+    return {"status": "healthy", "service": "Vietnamese Sign Language Recognition API"}
+
 # Load model and labels
 model = load_model()
 with open("label_list.json") as js:

@@ -109,4 +109,5 @@ runs/
 
 # Ignore any local config
 local_settings.py
-*.pid
+*.pidmodels/VideoMAE_model/pytorch_model.bin
+models/VideoMAE_model/pytorch_model.bin

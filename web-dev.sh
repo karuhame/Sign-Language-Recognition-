@@ -30,8 +30,7 @@ start_dev() {
     # Start frontend
     echo "Starting frontend development server..."
     cd frontend
-    npm install > /dev/null 2>&1
-    npm start &
+    python3 -m http.server 3000 &
     FRONTEND_PID=$!
     cd ..
     
@@ -63,9 +62,9 @@ stop_dev() {
         rm -f $PID_FILE
     fi
     
-    # Kill any remaining processes on ports 3000 and 8001
+    # Kill any remaining processes on port 8001
     pkill -f "uvicorn app:app" 2>/dev/null || true
-    pkill -f "npm start" 2>/dev/null || true
+    pkill -f "python3 -m http.server" 2>/dev/null || true
     
     # Kill processes using ports 3000 and 8001
     lsof -ti:3000 | xargs kill -9 2>/dev/null || true

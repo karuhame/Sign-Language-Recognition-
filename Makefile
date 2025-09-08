@@ -49,9 +49,7 @@ web-dev-stop:
 	./web-dev.sh stop
 
 web-build:
-	@echo "Building web application..."
-	cd frontend && npm install && npm run build
-	@echo "Web application built successfully!"
+	@echo "Web application is ready (no build process needed for HTML/CSS/JS)"
 
 web-deploy:
 	@echo "Deploying web application with Docker..."
@@ -70,4 +68,4 @@ web-logs:
 install-deps:
 	@echo "Installing system dependencies..."
 	sudo apt update
-	sudo apt install -y python3.10 python3.10-venv nodejs npm docker.io docker-compose gfortran libopenblas-dev liblapack-dev
+	sudo apt install -y python3.10 python3.10-venv docker.io docker-compose gfortran libopenblas-dev liblapack-dev

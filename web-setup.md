@@ -16,7 +16,7 @@ A modern web application for real-time Vietnamese sign language recognition usin
 
 ```
 ┌─────────────────┐    WebSocket     ┌─────────────────┐
-│   React Frontend│◄─────────────────►│  FastAPI Backend│
+│  HTML Frontend  │◄─────────────────►│  FastAPI Backend│
 │   (Port 3000)   │                  │   (Port 8001)   │
 └─────────────────┘                  └─────────────────┘
          │                                      │
@@ -157,7 +157,7 @@ Edit `frontend/src/App.tsx` to modify:
 ### Services
 
 - **Backend**: FastAPI server with TensorFlow model
-- **Frontend**: React app served by Nginx
+- **Frontend**: HTML/CSS/JS app served by Nginx
 - **Nginx**: Reverse proxy for routing and load balancing
 
 ### Volumes
@@ -240,11 +240,11 @@ Edit `frontend/src/App.tsx` to modify:
 │   ├── requirements.txt    # Python dependencies
 │   └── Dockerfile         # Backend container config
 ├── frontend/
-│   ├── src/
-│   │   ├── App.tsx        # Main React component
-│   │   ├── index.tsx      # React entry point
-│   │   └── index.css      # Tailwind styles
-│   ├── public/
+│   ├── index.html       # Main HTML page
+│   ├── style.css        # CSS styles  
+│   ├── script.js        # JavaScript functionality
+│   ├── Dockerfile       # Frontend container config
+│   └── nginx.conf       # Nginx configuration
 │   │   └── index.html     # HTML template
 │   ├── package.json       # Node.js dependencies
 │   ├── tailwind.config.js # Tailwind configuration

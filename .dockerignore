@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Documentation
+*.md
+README.md
+fix.md
+web-setup.md
+
+# Logs
+*.log
+
+# Large model files (will be mounted as volume)
+models/
+
+# Frontend files (separate container)
+frontend/
+
+# Development scripts
+web-dev*.sh
+test_*.py
+predict_realtime_fixed.py
+
+# Docker files
+Dockerfile
+docker-compose.yml
