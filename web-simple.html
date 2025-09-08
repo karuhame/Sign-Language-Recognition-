@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vietnamese Sign Language Recognition</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        .video-section, .results-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+        video {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            background: #000;
+        }
+        .placeholder {
+            width: 100%;
+            height: 300px;
+            background: #000;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+        .stop-btn {
+            background: #f44336;
+        }
+        .stop-btn:hover {
+            background: #da190b;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+        .prediction {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            text-align: center;
+        }
+        .confidence {
+            width: 100%;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .confidence-bar {
+            height: 100%;
+            background: #4CAF50;
+            transition: width 0.3s;
+        }
+        .sentence {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            min-height: 50px;
+        }
+        .word {
+            display: inline-block;
+            background: #4CAF50;
+            color: white;
+            padding: 5px 10px;
+            margin: 2px;
+            border-radius: 15px;
+            font-size: 14px;
+        }
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Vietnamese Sign Language Recognition</h1>
+            <p>Real-time recognition using AI and computer vision</p>
+        </div>
+
+        <div class="main-content">
+            <div class="video-section">
+                <h2>Camera Feed</h2>
+                <div id="videoContainer">
+                    <div class="placeholder" id="placeholder">
+                        📹 Click start to begin recognition
+                    </div>
+                    <video id="video" style="display: none;" autoplay muted playsinline></video>
+                </div>
+                <canvas id="canvas" style="display: none;"></canvas>
+                
+                <div style="text-align: center; margin-top: 15px;">
+                    <button id="startBtn" onclick="startRecording()">Start Recognition</button>
+                    <button id="stopBtn" onclick="stopRecording()" style="display: none;" class="stop-btn">Stop Recognition</button>
+                </div>
+
+                <div class="status">
+                    <div>Status: <span id="status">Disconnected</span></div>
+                    <div>Sequence: <span id="sequence">0/30</span></div>
+                    <div>Landmarks: <span id="landmarks">No</span></div>
+                </div>
+            </div>
+
+            <div class="results-section">
+                <h2>Recognition Results</h2>
+                
+                <div class="prediction" id="prediction">
+                    Waiting for predictions...
+                </div>
+
+                <div>
+                    <div>Confidence: <span id="confidenceText">0%</span></div>
+                    <div class="confidence">
+                        <div class="confidence-bar" id="confidenceBar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <h3>Recognized Sentence</h3>
+                <div class="sentence" id="sentence">
+                    Words will appear here...
+                </div>
+
+                <button onclick="speakSentence()">🔊 Speak Sentence</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let video, canvas, ctx, ws, isRecording = false;
+        let currentSentence = [];
+
+        function startRecording() {
+            // Check camera support
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                alert('Camera not supported in this browser');
+                return;
+            }
+
+            navigator.mediaDevices.getUserMedia({ 
+                video: { width: 640, height: 480 },
+                audio: false 
+            })
+            .then(stream => {
+                video = document.getElementById('video');
+                canvas = document.getElementById('canvas');
+                ctx = canvas.getContext('2d');
+                
+                video.srcObject = stream;
+                video.style.display = 'block';
+                document.getElementById('placeholder').style.display = 'none';
+                document.getElementById('startBtn').style.display = 'none';
+                document.getElementById('stopBtn').style.display = 'inline-block';
+                
+                isRecording = true;
+                updateStatus('Connecting...');
+                
+                // Connect WebSocket
+                ws = new WebSocket('ws://localhost:8001/ws');
+                
+                ws.onopen = () => {
+                    updateStatus('Connected');
+                    sendFrames();
+                };
+                
+                ws.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+                    handlePrediction(data);
+                };
+                
+                ws.onerror = () => {
+                    updateStatus('Connection Error');
+                };
+                
+                ws.onclose = () => {
+                    updateStatus('Disconnected');
+                };
+            })
+            .catch(err => {
+                console.error('Camera error:', err);
+                alert('Please allow camera access');
+            });
+        }
+
+        function stopRecording() {
+            if (video && video.srcObject) {
+                video.srcObject.getTracks().forEach(track => track.stop());
+                video.srcObject = null;
+            }
+            
+            if (ws) {
+                ws.close();
+            }
+            
+            video.style.display = 'none';
+            document.getElementById('placeholder').style.display = 'flex';
+            document.getElementById('startBtn').style.display = 'inline-block';
+            document.getElementById('stopBtn').style.display = 'none';
+            
+            isRecording = false;
+            updateStatus('Disconnected');
+            document.getElementById('prediction').textContent = 'Waiting for predictions...';
+            document.getElementById('confidenceText').textContent = '0%';
+            document.getElementById('confidenceBar').style.width = '0%';
+            document.getElementById('sequence').textContent = '0/30';
+            document.getElementById('landmarks').textContent = 'No';
+            currentSentence = [];
+            updateSentence();
+        }
+
+        function sendFrames() {
+            if (!isRecording || !ws || ws.readyState !== WebSocket.OPEN) return;
+            
+            canvas.width = video.videoWidth || 640;
+            canvas.height = video.videoHeight || 480;
+            
+            const sendFrame = () => {
+                if (!isRecording || !ws || ws.readyState !== WebSocket.OPEN) return;
+                
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const imageData = canvas.toDataURL('image/jpeg', 0.8);
+                
+                ws.send(JSON.stringify({
+                    type: 'frame',
+                    frame: imageData
+                }));
+                
+                setTimeout(sendFrame, 100);
+            };
+            
+            sendFrame();
+        }
+
+        function handlePrediction(data) {
+            if (data.type === 'prediction' && data.predicted_action) {
+                document.getElementById('prediction').textContent = data.predicted_action;
+                
+                const confidence = (data.confidence || 0) * 100;
+                document.getElementById('confidenceText').textContent = confidence.toFixed(1) + '%';
+                document.getElementById('confidenceBar').style.width = confidence + '%';
+                
+                // Update confidence bar color
+                const bar = document.getElementById('confidenceBar');
+                if (confidence >= 80) bar.style.background = '#4CAF50';
+                else if (confidence >= 60) bar.style.background = '#FF9800';
+                else bar.style.background = '#f44336';
+            }
+            
+            if (data.sentence) {
+                currentSentence = data.sentence;
+                updateSentence();
+            }
+            
+            if (data.sequence_length !== undefined) {
+                document.getElementById('sequence').textContent = data.sequence_length + '/30';
+            }
+            
+            if (data.has_landmarks !== undefined) {
+                document.getElementById('landmarks').textContent = data.has_landmarks ? 'Yes' : 'No';
+            }
+        }
+
+        function updateStatus(status) {
+            document.getElementById('status').textContent = status;
+        }
+
+        function updateSentence() {
+            const container = document.getElementById('sentence');
+            if (currentSentence.length === 0) {
+                container.textContent = 'Words will appear here...';
+            } else {
+                container.innerHTML = currentSentence.map(word => 
+                    `<span class="word">${word}</span>`
+                ).join('');
+            }
+        }
+
+        function speakSentence() {
+            if (currentSentence.length === 0) return;
+            
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(currentSentence.join(' '));
+                utterance.lang = 'vi-VN';
+                speechSynthesis.speak(utterance);
+            } else {
+                alert('Speech synthesis not supported');
+            }
+        }
+    </script>
+</body>
+</html>
