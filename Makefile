@@ -43,10 +43,10 @@ clean:
 
 # Web Application Commands
 web-dev:
-	./web-dev-simple.sh
+	./scripts/web-dev-simple.sh
 
 web-dev-stop:
-	./web-dev.sh stop
+	./scripts/web-dev.sh stop
 
 web-build:
 	@echo "Building web application..."
